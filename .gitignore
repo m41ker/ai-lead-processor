@@ -1,5 +1,16 @@
-.env
+# Python
 __pycache__/
+*.py[cod]
 *.pyc
+.venv/
 venv/
+.env
+
+# Данные
+leads.csv
 crm_leads.csv
+*.csv
+
+# IDE
+.vscode/
+.idea/
