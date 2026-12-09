@@ -1,4 +1,5 @@
 import os
+import requests  # библиотека для отправки HTTP-запросов в FastAPI
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from openai import OpenAI
@@ -12,34 +13,32 @@ client = OpenAI(
     api_key=os.getenv("YANDEX_API_KEY")
 )
 
-# 3. Создаем "чертеж" (схему) данных
+# 3. Создаем "чертеж" данных. 
+# Теперь схема точно совпадает с тем, что ждет наш FastAPI из Дня 7!
 class LeadInfo(BaseModel):
     name: str = Field(description="Имя клиента")
     phone: str = Field(description="Номер телефона клиента")
-    budget: int = Field(description="Бюджет или сумма сделки в рублях, если не указана - 0")
-    product_interest: str = Field(description="Интересующий продукт или услуга")
+    status: str = Field(description="Статус: горячий, тёплый, холодный или срочный")
+    notes: str = Field(description="Краткая суть запроса или комментарий")
 
-# 4. Текст клиента
+# 4. Текст клиента (добавил слово "срочно", чтобы ИИ правильно определил статус)
 client_message = """
-Добрый день! Меня зовут Алексей. 
-Хочу внедрить у вас систему управления клиентами. 
-Готов выделить на это около 75000 рублей. 
-Мой телефон для связи: +7-999-111-22-33.
+Срочно нужен сайт, горит дедлайн завтра, мой телефон 89001234567, я Иван 
 """
 
-# 5. УЛУЧШЕННЫЙ ПРОМПТ: четко говорим, что нужно ЗАПОЛНИТЬ поля, а не показывать схему
+# 5. Промпт под новую схему
 system_prompt = """
-Ты — ассистент по извлечению данных из текста.
+Ты — ассистент по извлечению данных из текста для CRM.
 Твоя задача — извлечь информацию и вернуть её СТРОГО в формате JSON со следующими полями:
 - name: Имя клиента (строка)
 - phone: Номер телефона (строка)
-- budget: Бюджет в рублях (число, если не указан - 0)
-- product_interest: Интересующий продукт (строка)
+- status: СТРОГО одно из значений: "горячий", "тёплый", "холодный", "срочный"
+- notes: Краткая суть запроса (строка)
 
-ВАЖНО: Верни только сам JSON-объект с заполненными данными. Не добавляй никаких пояснений, текста или markdown-обёрток (никаких ```json).
+ВАЖНО: Верни только сам JSON-объект. Никаких пояснений или markdown-обёрток (```json).
 """
 
-print("Отправляем запрос к ИИ...")
+print("🔄 Отправляем запрос к ИИ...")
 
 # 6. Отправляем запрос
 response = client.chat.completions.create(
@@ -51,39 +50,41 @@ response = client.chat.completions.create(
     temperature=0.0 # Максимальная точность
 )
 
-# 7. Получаем текст ответа
+# 7. Получаем и очищаем текст ответа
 ai_response_text = response.choices[0].message.content
-
-# 8. ОЧИСТКА: удаляем markdown-обёртки, если ИИ всё-таки их добавил
 ai_response_text = ai_response_text.replace("```json", "").replace("```", "").strip()
 
 print("\n--- Сырой ответ от ИИ (после очистки) ---")
 print(ai_response_text)
 
-# 9. ВАЛИДАЦИЯ: Превращаем текст от ИИ в строгий объект Pydantic
+# 8. ВАЛИДАЦИЯ
 try:
     extracted_data = LeadInfo.model_validate_json(ai_response_text)
     
-    print("\n--- ✅ Успешно извлеченные данные ---")
+    print("\n--- ✅ Успешно извлечены и валидированы данные ---")
     print(f"Имя: {extracted_data.name}")
     print(f"Телефон: {extracted_data.phone}")
-    print(f"Бюджет: {extracted_data.budget} руб.")
-    print(f"Интерес: {extracted_data.product_interest}")
-        # ... (предыдущий код с print успешно извлеченных данных) ...
-    
-    # 10. СОХРАНЕНИЕ: Имитируем сохранение лида в базу данных или CRM
-    import json
-    
-    # model_dump() превращает объект Pydantic обратно в обычный словарь Python
-    lead_dict = extracted_data.model_dump()
-    
-    # Сохраняем в файл leads.json (ensure_ascii=False сохраняет кириллицу читаемой)
-    with open("leads.json", "a", encoding="utf-8") as file:
-        json.dump(lead_dict, file, indent=2, ensure_ascii=False)
-        file.write("\n") # Добавляем перенос строки для красоты
+    print(f"Статус: {extracted_data.status}")
+    print(f"Заметки: {extracted_data.notes}")
+
+    if extracted_data.status == "срочный":
         
-    print("\n💾 Данные успешно сохранены в файл leads.json!")
+        print("🚨 ВНИМАНИЕ: СРОЧНЫЙ ЛИД! Требуется немедленный звонок!")
     
+    # Отправляем в FastAPI вместо сохранения в JSON-файл
+    api_url = "http://127.0.0.1:8000/leads"
+    lead_dict = extracted_data.model_dump() # Превращаем в словарь для requests
+    
+    print(f"\n📤 Отправляем POST-запрос на {api_url}")
+    api_response = requests.post(api_url, json=lead_dict)
+    
+    if api_response.status_code == 200:
+        print("🎉 Лид успешно создан в CRM через FastAPI!")
+        print("Ответ сервера:", api_response.json())
+    else:
+        print(f"❌ Ошибка API. Код: {api_response.status_code}")
+        print("Детали:", api_response.text)
+        
 except Exception as e:
     print("\n--- ❌ Ошибка валидации ---")
     print("ИИ вернул данные в неправильном формате.")
