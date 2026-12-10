@@ -12,3 +12,48 @@
 2026-12-09 19:33:17,936 - WARNING - 🚨 ВНИМАНИЕ: СРОЧНЫЙ ЛИД! Требуется немедленный звонок!
 2026-12-09 19:33:17,936 - INFO - Отправка POST-запроса на http://127.0.0.1:9999/leads
 2026-12-09 19:33:19,992 - ERROR - ❌ Ошибка сети при запросе: HTTPConnectionPool(host='127.0.0.1', port=9999): Max retries exceeded with url: /leads (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=9999): Failed to establish a new connection: [WinError 10061] Подключение не установлено, т.к. конечный компьютер отверг запрос на подключение"))
+2026-12-10 16:09:15,699 - INFO - 🏢 Инициализация пайплайна для: Завод арматуры - отдел снабжения
+2026-12-10 16:09:15,701 - INFO - 🔄 Обработка сообщения для Завод арматуры - отдел снабжения
+2026-12-10 16:09:18,756 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 16:09:18,767 - ERROR - ❌ Ошибка в пайплайне: 7 validation errors for Заводарматуры-отделснабженияModel
+supplier_name
+  Field required [type=missing, input_value={'supplier': "ООО 'М...й', 'is_urgent': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+phone
+  Field required [type=missing, input_value={'supplier': "ООО 'М...й', 'is_urgent': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+steel_grade
+  Field required [type=missing, input_value={'supplier': "ООО 'М...й', 'is_urgent': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+weight_kg
+  Field required [type=missing, input_value={'supplier': "ООО 'М...й', 'is_urgent': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+gost_number
+  Field required [type=missing, input_value={'supplier': "ООО 'М...й', 'is_urgent': True}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+price_per_ton
+  Input should be a valid string [type=string_type, input_value=55000, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+is_urgent
+  Input should be a valid string [type=string_type, input_value=True, input_type=bool]
+    For further information visit https://errors.pydantic.dev/2.14/v/string_type
+2026-12-10 17:08:31,246 - INFO - 🏢 Инициализация пайплайна для: Завод арматуры - отдел снабжения
+2026-12-10 17:08:31,247 - INFO - 🔄 Обработка сообщения для Завод арматуры - отдел снабжения
+2026-12-10 17:08:33,353 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 17:08:33,361 - INFO - ✅ Данные извлечены: ['supplier_name', 'contact_person', 'phone', 'steel_grade', 'weight_kg', 'gost_number', 'price_per_ton', 'is_urgent']
+2026-12-10 17:08:35,409 - ERROR - ❌ Ошибка отправки в CRM: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries exceeded with url: /leads (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8000): Failed to establish a new connection: [WinError 10061] Подключение не установлено, т.к. конечный компьютер отверг запрос на подключение"))
+2026-12-10 17:12:47,055 - INFO - 🏢 Инициализация пайплайна для: Завод арматуры - отдел снабжения
+2026-12-10 17:12:47,056 - INFO - 🔄 Обработка сообщения для Завод арматуры - отдел снабжения
+2026-12-10 17:12:49,102 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 17:12:49,109 - INFO - ✅ Данные извлечены: ['supplier_name', 'contact_person', 'phone', 'steel_grade', 'weight_kg', 'gost_number', 'price_per_ton', 'is_urgent']
+2026-12-10 17:12:49,128 - ERROR - ❌ Ошибка отправки в CRM: 422 Client Error: Unprocessable Content for url: http://127.0.0.1:8000/leads
+2026-12-10 17:16:39,424 - INFO - 🏢 Инициализация пайплайна для: Завод арматуры - отдел снабжения
+2026-12-10 17:16:39,425 - INFO - 🔄 Обработка сообщения для Завод арматуры - отдел снабжения
+2026-12-10 17:16:41,293 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 17:16:41,297 - INFO - ✅ Данные извлечены: ['supplier_name', 'contact_person', 'phone', 'steel_grade', 'weight_kg', 'gost_number', 'price_per_ton', 'is_urgent']
+2026-12-10 17:16:41,353 - INFO - ✅ Данные отправлены в CRM
+2026-12-10 17:20:45,258 - INFO - 🏢 Инициализация пайплайна для: Логистическая компания Грузовоз
+2026-12-10 17:20:45,259 - INFO - 🔄 Обработка сообщения для Логистическая компания Грузовоз
+2026-12-10 17:20:47,115 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-10 17:20:47,121 - INFO - ✅ Данные извлечены: ['client_name', 'cargo_type', 'weight_kg', 'route_from', 'route_to', 'delivery_date', 'is_fragile']
+2026-12-10 17:20:47,159 - INFO - ✅ Данные отправлены в CRM
