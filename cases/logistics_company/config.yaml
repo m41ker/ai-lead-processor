@@ -1,5 +1,6 @@
 business_name: "Логистическая компания Грузовоз"
 description: "Обработка заявок на перевозку грузов"
+knowledge_base: "kb.json"
 
 schema:
   client_name: "Название компании-заказчика (строка)"

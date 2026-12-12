@@ -57,3 +57,25 @@ is_urgent
 2026-12-10 17:20:47,115 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
 2026-12-10 17:20:47,121 - INFO - ✅ Данные извлечены: ['client_name', 'cargo_type', 'weight_kg', 'route_from', 'route_to', 'delivery_date', 'is_fragile']
 2026-12-10 17:20:47,159 - INFO - ✅ Данные отправлены в CRM
+2026-12-10 17:35:04,109 - INFO - 🏢 Инициализация пайплайна для: Завод арматуры - отдел снабжения
+2026-12-12 19:11:02,325 - INFO - 🏢 Инициализация пайплайна для: Завод арматуры - отдел снабжения
+2026-12-12 19:11:02,334 - INFO - 📚 База знаний загружена: C:\Users\Ma1ker\Desktop\AIEngineer\AIProject1\cases\armatura_factory\kb.json
+2026-12-12 19:11:02,335 - INFO - 🔄 Обработка сообщения для Завод арматуры - отдел снабжения
+2026-12-12 19:11:04,333 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-12 19:11:04,344 - INFO - ✅ Данные извлечены: ['supplier_name', 'contact_person', 'phone', 'steel_grade', 'weight_kg', 'gost_number', 'price_per_ton', 'is_urgent']
+2026-12-12 19:11:04,354 - INFO - 🔍 Статус валидации: requires_manual_review. Предупреждения: ["Неизвестная марка стали: 'А999'. Разрешены: ['А500С', 'А240', 'А400', 'В500С']", "Неизвестный ГОСТ: '00000-0000'. Разрешены: ['34028-2016', '5781-82', '10884-99']"]
+2026-12-12 19:11:04,410 - INFO - ✅ Данные отправлены в CRM
+2026-12-12 19:19:00,854 - INFO - 🏢 Инициализация пайплайна для: Логистическая компания Грузовоз
+2026-12-12 19:19:00,854 - INFO - 📚 База знаний загружена: C:\Users\Ma1ker\Desktop\AIEngineer\AIProject1\cases\logistics_company\kb.json
+2026-12-12 19:19:00,855 - INFO - 🔄 Обработка сообщения для Логистическая компания Грузовоз
+2026-12-12 19:19:02,189 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-12 19:19:02,201 - INFO - ✅ Данные извлечены: ['client_name', 'cargo_type', 'weight_kg', 'route_from', 'route_to', 'delivery_date', 'is_fragile']
+2026-12-12 19:19:02,202 - INFO - 🔍 Статус валидации: requires_manual_review. Предупреждения: ["Неизвестный тип груза: 'электронное оборудование'. Разрешены: ['электроника', 'стройматериалы', 'продукты', 'мебель', 'химия']"]
+2026-12-12 19:19:02,222 - INFO - ✅ Данные отправлены в CRM
+2026-12-12 19:22:40,009 - INFO - 🏢 Инициализация пайплайна для: Логистическая компания Грузовоз
+2026-12-12 19:22:40,011 - INFO - 📚 База знаний загружена: C:\Users\Ma1ker\Desktop\AIEngineer\AIProject1\cases\logistics_company\kb.json
+2026-12-12 19:22:40,011 - INFO - 🔄 Обработка сообщения для Логистическая компания Грузовоз
+2026-12-12 19:22:41,434 - INFO - HTTP Request: POST https://llm.api.cloud.yandex.net/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-12 19:22:41,445 - INFO - ✅ Данные извлечены: ['client_name', 'cargo_type', 'weight_kg', 'route_from', 'route_to', 'delivery_date', 'is_fragile']
+2026-12-12 19:22:41,446 - INFO - 🔍 Статус валидации: requires_manual_review. Предупреждения: ["Неизвестный тип груза: 'радиоактивные отходы'. Разрешены: ['электроника', 'стройматериалы', 'продукты', 'мебель', 'химия']"]
+2026-12-12 19:22:41,528 - INFO - ✅ Данные отправлены в CRM
