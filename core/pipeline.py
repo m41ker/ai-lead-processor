@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import yaml
 import logging
@@ -7,6 +8,7 @@ from typing import Any, Dict
 from dotenv import load_dotenv
 from pydantic import Field, create_model
 from openai import OpenAI
+from core.memory import AgentMemory
 
 # 1. Настройка логирования
 logging.basicConfig(
@@ -28,10 +30,10 @@ client = OpenAI(
 
 
 class UniversalPipeline:
-    """Универсальный AI-пайплайн. Работает с ЛЮБЫМ YAML-конфигом."""
+    """Универсальный AI-пайплайн с памятью и базой знаний."""
 
     def __init__(self, config_path: str):
-        # Сохраняем путь к конфигу — он понадобится для поиска kb.json
+        # Сохраняем путь к конфигу
         self.config_path = config_path
 
         # Читаем YAML-конфиг
@@ -41,9 +43,10 @@ class UniversalPipeline:
         self.business_name = self.config["business_name"]
         logging.info(f"🏢 Инициализация пайплайна для: {self.business_name}")
 
-        # Создаём динамическую Pydantic-модель и загружаем базу знаний
+        # Инициализируем компоненты
         self.LeadModel = self._create_dynamic_model()
         self.kb = self._load_knowledge_base()
+        self.memory = AgentMemory()
 
     def _load_knowledge_base(self) -> Dict[str, Any]:
         """Загружает базу знаний (kb.json) из той же папки, где лежит config.yaml."""
@@ -71,7 +74,7 @@ class UniversalPipeline:
             # Any — принимаем любой тип данных (строку, число, булево)
             fields[field_name] = (Any, Field(description=description))
 
-        # Убираем пробелы и дефисы из имени класса, чтобы оно было валидным Python-идентификатором
+        # Убираем пробелы и дефисы из имени класса
         safe_name = self.business_name.replace(" ", "").replace("-", "")
         return create_model(f"{safe_name}Model", **fields)
 
@@ -84,7 +87,7 @@ class UniversalPipeline:
             data["kb_warnings"] = "База знаний не подключена"
             return data
 
-        # Проверка марки стали
+        # Проверка марки стали (для завода)
         if "steel_grade" in data and "valid_steel_grades" in self.kb:
             if data["steel_grade"] not in self.kb["valid_steel_grades"]:
                 warnings.append(
@@ -92,7 +95,7 @@ class UniversalPipeline:
                     f"Разрешены: {self.kb['valid_steel_grades']}"
                 )
 
-        # Проверка ГОСТа
+        # Проверка ГОСТа (для завода)
         if "gost_number" in data and "valid_gosts" in self.kb:
             if data["gost_number"] not in self.kb["valid_gosts"]:
                 warnings.append(
@@ -118,16 +121,51 @@ class UniversalPipeline:
 
         return data
 
+    def _extract_client_id(self, raw_text: str) -> str:
+        """Извлекает идентификатор клиента из текста с помощью регулярных выражений."""
+        
+        # Паттерн 1: ООО 'Название' или ООО "Название"
+        match = re.search(r"ООО\s*['\"]([^'\"]+)['\"]", raw_text)
+        if match:
+            return f"ООО '{match.group(1)}'"
+        
+        # Паттерн 2: ООО Название (без кавычек, до точки/запятой/конца строки)
+        match = re.search(r"ООО\s+([А-Яа-яA-Za-z0-9\s]+?)(?:[.,;]|\n|$)", raw_text)
+        if match:
+            return f"ООО {match.group(1).strip()}"
+        
+        # Паттерн 3: Просто название компании в кавычках
+        match = re.search(r"['\"]([А-Яа-яA-Za-z0-9\s]{3,})['\"]", raw_text)
+        if match:
+            return match.group(1).strip()
+        
+        return "unknown_client"
+
     def process(self, raw_text: str) -> Dict[str, Any]:
         """Главный метод: принимает текст → возвращает структуру."""
         logging.info(f"🔄 Обработка сообщения для {self.business_name}")
 
         try:
-            # 1. Запрос к YandexGPT
+            # 1. Определяем идентификатор клиента
+            client_id = self._extract_client_id(raw_text)
+            logging.info(f"👤 Идентификатор клиента: {client_id}")
+
+            # 2. Получаем историю клиента из памяти
+            client_summary = self.memory.generate_client_summary(
+                self.business_name, client_id
+            )
+            logging.info(f"🧠 Сводка о клиенте: {client_summary}")
+
+            # 3. Добавляем контекст памяти в промпт
+            enhanced_prompt = self.config["system_prompt"]
+            if "новый клиент" not in client_summary:
+                enhanced_prompt += f"\n\nКОНТЕКСТ ИЗ ПАМЯТИ: {client_summary}"
+
+            # 4. Запрос к YandexGPT с учётом памяти
             response = client.chat.completions.create(
                 model=f"gpt://{os.getenv('YANDEX_FOLDER_ID')}/yandexgpt-lite/latest",
                 messages=[
-                    {"role": "system", "content": self.config["system_prompt"]},
+                    {"role": "system", "content": enhanced_prompt},
                     {"role": "user", "content": raw_text}
                 ],
                 temperature=0.0
@@ -137,16 +175,24 @@ class UniversalPipeline:
             ai_text = ai_text.replace("```json", "").replace("```", "").strip()
             logging.debug(f"Сырой ответ ИИ: {ai_text}")
 
-            # 2. Валидация через динамическую Pydantic-модель
+            # 5. Валидация через динамическую Pydantic-модель
             validated = self.LeadModel.model_validate_json(ai_text)
             result = validated.model_dump()
             logging.info(f"✅ Данные извлечены: {list(result.keys())}")
 
-            # 3. Сверка с базой знаний
+            # 6. Сверка с базой знаний
             result = self._validate_against_kb(result)
 
-            # 4. Отправка в FastAPI
+            # 7. Отправка в FastAPI
             self._send_to_crm(result)
+
+            # 8. Сохранение в память
+            self.memory.save_lead(
+                self.business_name,
+                client_id,
+                result,
+                result.get("validation_status", "unknown")
+            )
 
             return result
 
